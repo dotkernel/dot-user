@@ -73,11 +73,9 @@ class AutoLogin implements MiddlewareInterface
 
             if (isset($cookies[$key])) {
                 try {
-                    $data = @unserialize(base64_decode($cookies[$key]), ['allowed_classes' => false]);
-                    if (is_array($data)
-                        && is_string($data['selector'] ?? null)
-                        && is_string($data['token'] ?? null)
-                    ) {
+                    $cookie = $cookies[$key];
+                    $data = is_string($cookie) ? json_decode(base64_decode($cookie), true) : null;
+                    if (is_string($data['selector'] ?? null) && is_string($data['token'] ?? null)) {
                         $selector = $data['selector'];
                         $token = $data['token'];
 

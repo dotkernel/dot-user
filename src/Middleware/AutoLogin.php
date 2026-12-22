@@ -73,8 +73,9 @@ class AutoLogin implements MiddlewareInterface
 
             if (isset($cookies[$key])) {
                 try {
-                    $data = @unserialize(base64_decode($cookies[$key]));
-                    if ($data) {
+                    $cookie = $cookies[$key];
+                    $data = is_string($cookie) ? json_decode(base64_decode($cookie), true) : null;
+                    if (is_string($data['selector'] ?? null) && is_string($data['token'] ?? null)) {
                         $selector = $data['selector'];
                         $token = $data['token'];
 
@@ -102,7 +103,7 @@ class AutoLogin implements MiddlewareInterface
                     } else {
                         $this->unsetRememberCookie($key);
                     }
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     error_log('Auto-login error: ' . $e->getMessage());
                     $this->unsetRememberCookie($key);
                 }

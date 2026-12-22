@@ -251,7 +251,10 @@ class TokenService implements
     public function generateRememberCookie(RememberTokenEntity $token)
     {
         $options = $this->userOptions->getLoginOptions();
-        $cookieData = base64_encode(serialize(['selector' => $token->getSelector(), 'token' => $token->getToken()]));
+        $cookieData = base64_encode(json_encode(
+            ['selector' => $token->getSelector(), 'token' => $token->getToken()],
+            JSON_THROW_ON_ERROR
+        ));
 
         $name = $options->getRememberCookieName();
         $secure = $options->isRememberCookieSecure();
